@@ -1,0 +1,321 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() &&
+        request.auth.uid == userId &&
+        request.auth.token.email_verified == true;
+    }
+
+    function userProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'fullName',
+          'email',
+          'provider',
+          'acceptedPrivacyPolicy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'email',
+          'organizationName',
+          'licenseNumber',
+          'provider',
+          'acceptedPrivacyPolicy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        (!('organizationName' in data) || (data.organizationName is string && data.organizationName.size() <= 160)) &&
+        (!('licenseNumber' in data) || (data.licenseNumber is string && data.licenseNumber.size() <= 60)) &&
+        data.provider is string && data.provider in ['google', 'password'] &&
+        data.acceptedPrivacyPolicy is bool && data.acceptedPrivacyPolicy == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEngineerProject(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'projectName',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'projectName',
+          'companyOrEntity',
+          'location',
+          'contractor',
+          'consultant',
+          'permitNumber',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+        data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 180 &&
+        (!('companyOrEntity' in data) || (data.companyOrEntity is string && data.companyOrEntity.size() <= 180)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 180)) &&
+        (!('contractor' in data) || (data.contractor is string && data.contractor.size() <= 180)) &&
+        (!('consultant' in data) || (data.consultant is string && data.consultant.size() <= 180)) &&
+        (!('permitNumber' in data) || (data.permitNumber is string && data.permitNumber.size() <= 80)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInspectionRecord(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'complianceScore',
+          'overallStatus',
+          'criticalDefectsCount',
+          'mediumDefectsCount',
+          'minorDefectsCount',
+          'findingsCount',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'projectId',
+          'title',
+          'projectName',
+          'location',
+          'elementCategory',
+          'complianceScore',
+          'overallStatus',
+          'criticalDefectsCount',
+          'mediumDefectsCount',
+          'minorDefectsCount',
+          'findingsCount',
+          'executiveSummary',
+          'findingsSummary',
+          'blueprintName',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+        (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128 && data.projectId.matches('^[a-zA-Z0-9_\\-]*$'))) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        (!('projectName' in data) || (data.projectName is string && data.projectName.size() <= 180)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 180)) &&
+        (!('elementCategory' in data) || (data.elementCategory is string && data.elementCategory.size() <= 120)) &&
+        data.complianceScore is number && data.complianceScore >= 0 && data.complianceScore <= 100 &&
+        data.overallStatus is string && data.overallStatus.size() >= 1 && data.overallStatus.size() <= 120 &&
+        data.criticalDefectsCount is number && data.criticalDefectsCount >= 0 && data.criticalDefectsCount <= 500 &&
+        data.mediumDefectsCount is number && data.mediumDefectsCount >= 0 && data.mediumDefectsCount <= 500 &&
+        data.minorDefectsCount is number && data.minorDefectsCount >= 0 && data.minorDefectsCount <= 500 &&
+        data.findingsCount is number && data.findingsCount >= 0 && data.findingsCount <= 500 &&
+        (!('executiveSummary' in data) || (data.executiveSummary is string && data.executiveSummary.size() <= 2000)) &&
+        (!('findingsSummary' in data) || (
+          data.findingsSummary is list &&
+          data.findingsSummary.size() <= 50 &&
+          (data.findingsSummary.size() == 0 || (data.findingsSummary[0] is string && data.findingsSummary[0].size() <= 300))
+        )) &&
+        (!('blueprintName' in data) || (data.blueprintName is string && data.blueprintName.size() <= 200)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBlueprintMetadata(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'blueprintType',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'blueprintType',
+          'sheetCode',
+          'projectName',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+        data.blueprintType is string && data.blueprintType.size() >= 1 && data.blueprintType.size() <= 60 &&
+        (!('sheetCode' in data) || (data.sheetCode is string && data.sheetCode.size() <= 80)) &&
+        (!('projectName' in data) || (data.projectName is string && data.projectName.size() <= 180)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Private User Profile (strictly owner-only PII isolation)
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().provider == existing().provider &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName',
+          'email',
+          'organizationName',
+          'licenseNumber',
+          'acceptedPrivacyPolicy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Isolated Engineer Projects Subcollection
+      match /projects/{projectId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(projectId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(projectId) &&
+          isValidEngineerProject(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          userProfileExists(userId);
+
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(projectId) &&
+          isValidEngineerProject(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'projectName',
+            'companyOrEntity',
+            'location',
+            'contractor',
+            'consultant',
+            'permitNumber',
+            'updatedAt'
+          ]) &&
+          userProfileExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(projectId);
+      }
+
+      // Isolated Inspection Summaries Subcollection
+      match /inspections/{inspectionId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(inspectionId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(inspectionId) &&
+          isValidInspectionRecord(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          userProfileExists(userId);
+
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(inspectionId) &&
+          isValidInspectionRecord(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'projectId',
+            'title',
+            'projectName',
+            'location',
+            'elementCategory',
+            'complianceScore',
+            'overallStatus',
+            'criticalDefectsCount',
+            'mediumDefectsCount',
+            'minorDefectsCount',
+            'findingsCount',
+            'executiveSummary',
+            'findingsSummary',
+            'blueprintName',
+            'updatedAt'
+          ]) &&
+          userProfileExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(inspectionId);
+      }
+
+      // Isolated Engineering Blueprints Metadata Subcollection
+      match /blueprints/{blueprintId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(blueprintId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(blueprintId) &&
+          isValidBlueprintMetadata(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          userProfileExists(userId);
+
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(blueprintId) &&
+          isValidBlueprintMetadata(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'blueprintType',
+            'sheetCode',
+            'projectName',
+            'notes',
+            'updatedAt'
+          ]) &&
+          userProfileExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(blueprintId);
+      }
+    }
+  }
+}

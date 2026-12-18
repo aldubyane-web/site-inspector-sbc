@@ -1,0 +1,11 @@
+{
+  "name": "م.احمد الذبياني مراقب الموقع الهندسي الذكي",
+  "description": "منظومة ذكاء اصطناعي ورؤية حاسوبية متقدمة لمراقبة وفحص المواقع الهندسية ومطابقتها الدقيقة مع الكود السعودي للبناء (SBC)",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

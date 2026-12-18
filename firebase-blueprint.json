@@ -1,0 +1,269 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile and organization details for an authenticated engineer or user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full display name of the engineer or user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "User email address."
+        },
+        "organizationName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional engineering office, company, or project name."
+        },
+        "licenseNumber": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional professional engineering license number."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google", "password"],
+          "description": "Authentication provider used."
+        },
+        "acceptedPrivacyPolicy": {
+          "type": "boolean",
+          "description": "Whether the user accepted the privacy policy and terms of use."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "provider",
+        "acceptedPrivacyPolicy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EngineerProject": {
+      "title": "EngineerProject",
+      "description": "Isolated engineering project dossier owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "companyOrEntity": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "contractor": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "consultant": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "permitNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "projectName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InspectionSummaryRecord": {
+      "title": "InspectionSummaryRecord",
+      "description": "Cloud-saved site inspection summary and dynamic compliance metrics isolated per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectName": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "elementCategory": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "complianceScore": {
+          "type": "number"
+        },
+        "overallStatus": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "criticalDefectsCount": {
+          "type": "number"
+        },
+        "mediumDefectsCount": {
+          "type": "number"
+        },
+        "minorDefectsCount": {
+          "type": "number"
+        },
+        "findingsCount": {
+          "type": "number"
+        },
+        "executiveSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "findingsSummary": {
+          "type": "array",
+          "description": "Bounded list of concise finding summaries (max 50 entries)."
+        },
+        "blueprintName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "complianceScore",
+        "overallStatus",
+        "criticalDefectsCount",
+        "mediumDefectsCount",
+        "minorDefectsCount",
+        "findingsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlueprintMetadata": {
+      "title": "BlueprintMetadata",
+      "description": "Metadata record of an engineering drawing uploaded by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "blueprintType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "sheetCode": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "projectName": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "blueprintType",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile containing engineer name, email, and company/office details."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/EngineerProject" },
+      "description": "User-isolated engineering projects."
+    },
+    "/users/{userId}/inspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/InspectionSummaryRecord" },
+      "description": "User-isolated inspection history summaries and compliance scores."
+    },
+    "/users/{userId}/blueprints/{blueprintId}": {
+      "schema": { "$ref": "#/entities/BlueprintMetadata" },
+      "description": "User-isolated engineering blueprint metadata."
+    }
+  }
+}

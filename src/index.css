@@ -1,0 +1,325 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+.leaflet-container {
+  background: #070b14 !important;
+  font-family: "Cairo", "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif !important;
+}
+
+.leaflet-bar a,
+.leaflet-control-attribution {
+  background-color: rgba(11, 18, 34, 0.92) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(51, 65, 85, 0.8) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: rgba(30, 41, 59, 0.98) !important;
+  color: #fbbf24 !important;
+}
+
+@layer base {
+  html[lang="ar"],
+  [lang="ar"] {
+    font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  }
+
+  html[lang="en"],
+  [lang="en"] {
+    font-family: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .print-keep-with-next {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  .print-break-before {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+}
+
+/* Deterministic A4 Grid Layout Rules for PDF Capture (independent of viewport breakpoint) */
+.pdf-export-root {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.pdf-export-root .pdf-a4-grid-12 {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+}
+.pdf-export-root .pdf-col-span-5 {
+  grid-column: span 5 / span 5 !important;
+}
+.pdf-export-root .pdf-col-span-7 {
+  grid-column: span 7 / span 7 !important;
+}
+.pdf-export-root .pdf-col-span-4 {
+  grid-column: span 4 / span 4 !important;
+}
+.pdf-export-root .pdf-col-span-8 {
+  grid-column: span 8 / span 8 !important;
+}
+.pdf-export-root .pdf-col-span-12 {
+  grid-column: span 12 / span 12 !important;
+}
+.pdf-export-root .pdf-a4-grid-4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+.pdf-export-root .pdf-a4-grid-3 {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.pdf-export-root .pdf-a4-grid-2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.pdf-export-root .pdf-a4-grid-5 {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+.pdf-export-root .print\:hidden,
+.pdf-export-root .print-hidden {
+  display: none !important;
+}
+.pdf-export-root table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+}
+.pdf-export-root tr,
+.pdf-export-root .print-avoid-break,
+.pdf-export-root [data-pdf-block],
+.pdf-export-root [data-pdf-finding-card],
+.pdf-export-root #sbc-p2-signatures,
+.pdf-export-root #sbc-p2-conclusion {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 8mm 10mm;
+}
+
+@media print {
+  /* Hide the underlying background web UI */
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide app navigation, tabs, floating elements, background inspectors */
+  nav,
+  header,
+  footer,
+  aside,
+  .print-hidden,
+  .print\:hidden,
+  button,
+  .report-page-divider,
+  .app-background-view {
+    display: none !important;
+  }
+
+  /* Make sure modal overlays do not act as fixed floating layers */
+  .report-modal-wrapper {
+    position: static !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+  }
+
+  .report-modal-card {
+    position: static !important;
+    max-height: none !important;
+    height: auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #official-printable-report {
+    position: static !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* Lock A4 multi-column grids in Print Preview */
+  .pdf-a4-grid-12 {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+  .pdf-col-span-5 {
+    grid-column: span 5 / span 5 !important;
+  }
+  .pdf-col-span-7 {
+    grid-column: span 7 / span 7 !important;
+  }
+  .pdf-col-span-4 {
+    grid-column: span 4 / span 4 !important;
+  }
+  .pdf-col-span-8 {
+    grid-column: span 8 / span 8 !important;
+  }
+  .pdf-col-span-12 {
+    grid-column: span 12 / span 12 !important;
+  }
+  .pdf-a4-grid-4 {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  .pdf-a4-grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .pdf-a4-grid-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* Page 1: balanced full A4 first page, cleanly breaking after Page 1 */
+  #sbc-report-page-1 {
+    width: 100% !important;
+    max-width: 190mm !important;
+    min-height: 277mm !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 auto !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  /* Page 2+ & generic sheets: flow naturally across pages without clipping */
+  .report-page-sheet,
+  #sbc-report-page-2 {
+    width: 100% !important;
+    max-width: 190mm !important;
+    min-height: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 auto !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  .report-memo-a4 {
+    width: 100% !important;
+    max-width: 190mm !important;
+    min-height: 277mm !important;
+    height: auto !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 auto !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tfoot {
+    display: table-footer-group !important;
+  }
+
+  tr,
+  td,
+  th,
+  .print-avoid-break,
+  [data-pdf-block],
+  [data-pdf-finding-card],
+  [data-pdf-p1-extra],
+  #sbc-p1-header,
+  #sbc-p1-project,
+  #sbc-p1-status-bar,
+  #sbc-p2-header,
+  #sbc-p2-project,
+  #sbc-p2-conclusion,
+  #sbc-p2-signatures {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  [data-pdf-keep-with-next="true"],
+  .print-keep-with-next,
+  h1,
+  h2,
+  h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .print-break-before {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  /* Force background colors to print faithfully */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
