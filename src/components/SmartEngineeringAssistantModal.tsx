@@ -344,15 +344,15 @@ export const SmartEngineeringAssistantModal: React.FC<SmartEngineeringAssistantM
             <span className="text-[10px] text-slate-300 font-bold">
               {aiProviderStatus && !aiProviderStatus.geminiConfigured
                 ? language === 'ar'
-                  ? 'مفتاح Gemini API غير مهيأ على الخادم حالياً.'
-                  : 'Gemini API key is not configured on the server.'
+                  ? 'مفتاح VITE_GEMINI_API_KEY غير مضاف في بيئة البناء.'
+                  : 'VITE_GEMINI_API_KEY is not configured in build environment.'
                 : aiProviderStatus?.geminiConfigured
                 ? language === 'ar'
-                  ? `Gemini متصل بأمان عبر الخادم (${aiProviderStatus.geminiModel})`
-                  : `Gemini connected securely on server (${aiProviderStatus.geminiModel})`
+                  ? `Gemini متصل مباشرة من المتصفح (${aiProviderStatus.geminiModel})`
+                  : `Gemini connected directly in browser (${aiProviderStatus.geminiModel})`
                 : language === 'ar'
-                ? 'الاتصال الذكي مُدار بالكامل عبر Gemini على الخادم الآمن'
-                : 'AI connectivity managed securely via Gemini on server'}
+                ? 'الاتصال الذكي يتم مباشرة من المتصفح عبر Gemini'
+                : 'AI connectivity runs directly in browser via Gemini'}
             </span>
             {openAITestResult && (
               <span

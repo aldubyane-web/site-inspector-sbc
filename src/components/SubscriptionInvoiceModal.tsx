@@ -213,8 +213,7 @@ export const SubscriptionInvoiceModal: React.FC<SubscriptionInvoiceModalProps> =
 • *ضريبة القيمة المضافة (15%):* ${vatAmount.toLocaleString()} ر.س
 • *المجموع الإجمالي شامل الضريبة:* ${totalWithVat.toLocaleString()} ر.س
 • *الحالة:* معتمدة ونشطة (مفوترة رسمياً)
-• *الرابط الرسمي المعتمد:* https://monitor.alzubyani.com
-• *رابط التحقق:* https://monitor.alzubyani.com/api/domain-info`;
+• *الرابط الرسمي المعتمد:* https://monitor.alzubyani.com`;
 
     try {
       navigator.clipboard.writeText(text);

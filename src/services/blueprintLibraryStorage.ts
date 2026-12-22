@@ -1079,7 +1079,7 @@ async function optimizeImageForAI(base64DataUrl: string): Promise<string> {
 
 /**
  * Intelligent Blueprint Classifier
- * Reads uploaded blueprint (image or PDF) via server AI API or robust heuristic engine
+ * Reads uploaded blueprint (image or PDF) directly via browser Gemini API
  */
 export async function classifyBlueprintWithAI(
   base64DataUrl: string,

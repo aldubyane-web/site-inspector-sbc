@@ -66,20 +66,28 @@ export const GooglePlayLaunchModal: React.FC<GooglePlayLaunchModalProps> = ({
   const handleSaveAssetlinks = async () => {
     setIsUpdatingAssetlinks(true);
     try {
-      const res = await fetch('/api/update-assetlinks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          packageName: packageName.trim(),
-          sha256: sha256Fingerprint.trim(),
-        }),
-      });
-      if (res.ok) {
-        setAssetlinksSaved(true);
-        setTimeout(() => setAssetlinksSaved(false), 3000);
+      const cleanPkg = packageName.trim();
+      const cleanSha = sha256Fingerprint.trim();
+      const payload = [
+        {
+          relation: ['delegate_permission/common.handle_all_urls'],
+          target: {
+            namespace: 'android_app',
+            package_name: cleanPkg,
+            sha256_cert_fingerprints: [cleanSha],
+          },
+        },
+      ];
+      try {
+        localStorage.setItem('ssi_assetlinks_config', JSON.stringify({ packageName: cleanPkg, sha256: cleanSha }));
+      } catch {
+        // ignore storage quota errors
       }
+      downloadFile('assetlinks.json', JSON.stringify(payload, null, 2), 'application/json');
+      setAssetlinksSaved(true);
+      setTimeout(() => setAssetlinksSaved(false), 3000);
     } catch (e) {
-      console.warn('Failed to save assetlinks:', e);
+      console.warn('Failed to generate assetlinks.json:', e);
     } finally {
       setIsUpdatingAssetlinks(false);
     }
@@ -665,7 +673,7 @@ class MainActivity : AppCompatActivity() {
 
                 <div className="flex items-center justify-between pt-2">
                   <span className="text-[11px] text-slate-400">
-                    المسار النشط على الخادم: <code className="text-emerald-300 font-mono">/.well-known/assetlinks.json</code>
+                    المسار الثابت في GitHub Pages: <code className="text-emerald-300 font-mono">public/.well-known/assetlinks.json</code>
                   </span>
 
                   <button
@@ -674,7 +682,7 @@ class MainActivity : AppCompatActivity() {
                     className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
                   >
                     
-                    <span>{assetlinksSaved ? 'تم الحفظ والاعتماد!' : 'تحديث واعتماد البصمة في السيرفر'}</span>
+                    <span>{assetlinksSaved ? 'تم الحفظ وتنزيل الملف!' : 'حفظ محلياً وتنزيل assetlinks.json'}</span>
                   </button>
                 </div>
               </div>

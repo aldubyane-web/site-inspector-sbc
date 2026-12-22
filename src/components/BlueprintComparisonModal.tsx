@@ -2095,16 +2095,16 @@ export const BlueprintComparisonModal: React.FC<BlueprintComparisonModalProps> =
                     </span>
                   ) : aiProviderStatus && !aiProviderStatus.geminiConfigured ? (
                     language === 'ar'
-                      ? 'مفتاح Gemini API (GEMINI_API_KEY) غير مهيأ على الخادم حالياً'
-                      : 'Gemini API key is not configured on the server'
+                      ? 'مفتاح VITE_GEMINI_API_KEY غير مضاف في بيئة البناء'
+                      : 'VITE_GEMINI_API_KEY is not configured in build environment'
                   ) : aiProviderStatus?.geminiConfigured ? (
                     language === 'ar'
-                      ? `يتم تحليل صورة الموقع والمخطط معاً بأمان عبر Gemini (${aiProviderStatus.geminiModel})`
-                      : `Both images analyzed securely via Gemini (${aiProviderStatus.geminiModel})`
+                      ? `يتم تحليل صورة الموقع والمخطط مباشرة عبر Gemini في المتصفح (${aiProviderStatus.geminiModel})`
+                      : `Both images analyzed directly in browser via Gemini (${aiProviderStatus.geminiModel})`
                   ) : language === 'ar' ? (
-                    'يتم إرسال صورة الموقع والمخطط معاً في طلب واحد آمن عبر Gemini'
+                    'يتم تحليل صورة الموقع والمخطط مباشرة في المتصفح عبر Gemini'
                   ) : (
-                    'Both site photo & blueprint analyzed securely via Gemini'
+                    'Both site photo & blueprint analyzed directly in browser via Gemini'
                   )}
                 </span>
               </div>

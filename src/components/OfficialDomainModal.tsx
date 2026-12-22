@@ -42,12 +42,39 @@ export const OfficialDomainModal: React.FC<OfficialDomainModalProps> = ({
   const handleCheckLiveDns = async () => {
     setIsCheckingDns(true);
     try {
-      const targetHost = selectedDomain;
-      const res = await fetch(`/api/check-domain-dns?domain=${targetHost}.alzubyani.com`);
-      if (res.ok) {
-        const data = await res.json();
-        setDnsCheckResult(data);
-      }
+      const targetDomain = `${selectedDomain}.alzubyani.com`;
+      const [cnameRes, aRes] = await Promise.all([
+        fetch(`https://dns.google/resolve?name=${encodeURIComponent(targetDomain)}&type=CNAME`),
+        fetch(`https://dns.google/resolve?name=${encodeURIComponent(targetDomain)}&type=A`),
+      ]);
+      const cnameJson = cnameRes.ok ? await cnameRes.json() : null;
+      const aJson = aRes.ok ? await aRes.json() : null;
+      const cnameAnswer = Array.isArray(cnameJson?.Answer)
+        ? cnameJson.Answer.find((r: any) => r.type === 5)?.data?.replace(/\.$/, '') || ''
+        : '';
+      const aRecords = Array.isArray(aJson?.Answer)
+        ? aJson.Answer.filter((r: any) => r.type === 1).map((r: any) => String(r.data))
+        : [];
+      const hasDnsRecord = Boolean(cnameAnswer || aRecords.length > 0);
+      setDnsCheckResult({
+        success: true,
+        domain: targetDomain,
+        hasDnsRecord,
+        isOfficiallyAdopted: true,
+        status: hasDnsRecord ? 'configured' : 'pending',
+        records: {
+          cname: cnameAnswer || undefined,
+          a: aRecords,
+        },
+        diagnostics: {
+          titleAr: hasDnsRecord
+            ? `تم التحقق المباشر من سجلات DNS للنطاق ${targetDomain}`
+            : `لم تُكتشف سجلات DNS عامة للنطاق ${targetDomain} حالياً`,
+          detailsAr: hasDnsRecord
+            ? `تم فحص السجلات مباشرة من المتصفح عبر DNS-over-HTTPS.${cnameAnswer ? ` سجل CNAME: ${cnameAnswer}.` : ''}${aRecords.length ? ` عناوين IP: ${aRecords.join(', ')}.` : ''}`
+            : 'تحقق من إعدادات سجل CNAME أو A لدى مزود النطاق.',
+        },
+      });
     } catch (e) {
       console.warn('DNS check error:', e);
     } finally {
@@ -947,8 +974,8 @@ export const OfficialDomainModal: React.FC<OfficialDomainModalProps> = ({
                     </span>
                     <p className="text-slate-400 text-xs">
                       {language === 'ar'
-                        ? 'تم تفعيل وتهيئة ملف التحقق التلقائي في الخادم على المسار المطلوب من جوجل لكل من النطاقين:'
-                        : 'The automated asset verification file is active and served at:'}
+                        ? 'تم تفعيل وتهيئة ملف التحقق التلقائي ضمن الملفات الثابتة على المسار المطلوب من جوجل:'
+                        : 'The automated asset verification file is bundled with the static app at:'}
                     </p>
                     <div className="flex items-center gap-2 bg-[#040711] p-2 rounded-lg border border-slate-800 font-mono text-[11px] text-sky-300">
                       <span className="flex-1 truncate">{currentAssetLinksUrl}</span>

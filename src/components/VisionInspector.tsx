@@ -3357,7 +3357,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
                   )}
                 </button>
 
-                {/* محرك التحليل البصري الحقيقي المرتبط بأمان على الخادم (Gemini فقط) */}
+                {/* محرك التحليل البصري المباشر في المتصفح (Gemini فقط) */}
                 <div className="bg-slate-950/70 border border-emerald-500/25 rounded-xl p-2 space-y-1.5">
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[10px] font-bold text-amber-300 flex items-center gap-1">
@@ -3374,8 +3374,8 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
                       {aiProviderStatus?.geminiConfigured
                         ? `Gemini (${aiProviderStatus.geminiModel})`
                         : language === 'ar'
-                        ? 'غير مهيأ على الخادم'
-                        : 'Server Key Needed'}
+                        ? 'VITE_GEMINI_API_KEY مفقود'
+                        : 'VITE Key Needed'}
                     </span>
                   </div>
 
@@ -3384,15 +3384,15 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
                       
                       <span>
                         {language === 'ar'
-                          ? 'تحليل Gemini الحقيقي مفعّل بأمان على الخادم (امتثال ديناميكي)'
-                          : 'Real Gemini visual inspection active on server (dynamic scoring)'}
+                          ? 'تحليل Gemini المباشر مفعّل داخل المتصفح (امتثال ديناميكي)'
+                          : 'Direct browser Gemini visual inspection active (dynamic scoring)'}
                       </span>
                     </p>
                   ) : (
                     <p className="text-[9.5px] leading-snug text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-2 py-1">
                       {language === 'ar'
-                        ? 'أضف مفتاح GEMINI_API_KEY في Settings > Secrets لتفعيل الفحص البصري الحقيقي.'
-                        : 'Configure GEMINI_API_KEY in Settings > Secrets to enable live visual inspection.'}
+                        ? 'أضف مفتاح VITE_GEMINI_API_KEY في ملف .env أو GitHub Actions Secrets لتفعيل الفحص البصري المباشر.'
+                        : 'Set VITE_GEMINI_API_KEY in .env or GitHub Actions Secrets to enable live browser inspection.'}
                     </p>
                   )}
 

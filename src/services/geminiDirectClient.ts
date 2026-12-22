@@ -1,8 +1,8 @@
 /**
  * Client AI Helper Utilities
- * - All Gemini API calls execute strictly through server-side `/api/*` endpoints.
- * - Unified error classification (quota exceeded, service overloaded, missing/invalid key, timeout, network)
- *   and field engineering note formatting helper.
+ * - All Gemini API calls execute directly in the browser via `@google/genai`
+ *   using `import.meta.env.VITE_GEMINI_API_KEY`.
+ * - Unified error classification and field engineering note formatting helper.
  */
 
 const LEGACY_GEMINI_KEY_STORAGE = 'sbc_user_gemini_api_key';
@@ -120,38 +120,38 @@ export function getFriendlyServerAiErrorMessage(
   switch (mapped) {
     case 'quota_exceeded':
       return lang === 'ar'
-        ? detail || 'حصة استخدام Gemini API الحالية مستنفدة مؤقتاً. يرجى التحقق من الحصة أو الفوترة في Settings > Secrets أو المحاولة لاحقاً.'
-        : detail || 'Your current Gemini API quota is temporarily exhausted. Please check your quota or billing in Settings > Secrets, or try again later.';
+        ? detail || 'حصة استخدام Gemini API الحالية مستنفدة مؤقتاً. يرجى التحقق من الحصة أو الفوترة لمفتاح VITE_GEMINI_API_KEY أو المحاولة لاحقاً.'
+        : detail || 'Your current Gemini API quota is temporarily exhausted. Please check your quota or billing for VITE_GEMINI_API_KEY, or try again later.';
     case 'service_overloaded':
       return lang === 'ar'
         ? detail || 'خدمة Gemini تشهد ضغطاً مؤقتاً حالياً. يرجى الانتظار بضع ثوانٍ ثم الضغط على إعادة المحاولة.'
         : detail || 'Gemini service is temporarily experiencing high demand. Please wait a few seconds and click Retry.';
     case 'missing_key':
       return lang === 'ar'
-        ? detail || 'مفتاح Gemini API (GEMINI_API_KEY) غير مهيأ على الخادم حالياً.'
-        : detail || 'Gemini API key (GEMINI_API_KEY) is not configured on the server.';
+        ? detail || 'مفتاح VITE_GEMINI_API_KEY غير مضاف في بيئة البناء (.env أو GitHub Actions Secrets).'
+        : detail || 'VITE_GEMINI_API_KEY is not configured in the build environment (.env or GitHub Actions Secrets).';
     case 'invalid_key':
       return lang === 'ar'
-        ? detail || 'مفتاح Gemini API المربوط على الخادم غير صالح أو مقيّد الصلاحيات.'
-        : detail || 'The configured server Gemini API key is invalid or restricted.';
+        ? detail || 'مفتاح VITE_GEMINI_API_KEY غير صالح أو مقيّد الصلاحيات.'
+        : detail || 'The configured VITE_GEMINI_API_KEY is invalid or restricted.';
     case 'timeout':
       return lang === 'ar'
-        ? detail || 'انتهت مهلة معالجة الطلب على الخادم. يرجى تقليل حجم الصورة أو إعادة المحاولة.'
-        : detail || 'The AI request timed out on the server. Please try again with a clearer/lighter image.';
+        ? detail || 'انتهت مهلة معالجة الطلب عبر Gemini API. يرجى تقليل حجم الصورة أو إعادة المحاولة.'
+        : detail || 'The Gemini AI request timed out. Please try again with a clearer/lighter image.';
     case 'payload_too_large':
       return lang === 'ar'
         ? detail || 'حجم الملف أو الصورة المرفقة كبير جداً. يرجى اختيار صورة أوضح بحجم أصغر ثم إعادة المحاولة.'
         : detail || 'Uploaded image or document is too large. Please try a smaller file.';
     case 'network':
       return lang === 'ar'
-        ? detail || 'تعذّر الاتصال بخادم المعالجة الخلفي (Backend / API). تأكد من تشغيل الخادم ثم أعد المحاولة.'
-        : detail || 'Unable to reach the backend AI service. Please verify server connectivity and retry.';
+        ? detail || 'تعذّر الاتصال مباشرة بخدمة Gemini API من المتصفح. تحقق من اتصال الإنترنت ثم أعد المحاولة.'
+        : detail || 'Unable to reach Gemini API from your browser. Check your internet connection and retry.';
     default:
       return (
         detail ||
         (lang === 'ar'
-          ? 'تعذّر إتمام التحليل عبر خادم الذكاء الاصطناعي. يرجى إعادة المحاولة.'
-          : 'AI server request failed. Please try again.')
+          ? 'تعذّر إتمام التحليل عبر Gemini API. يرجى إعادة المحاولة.'
+          : 'Gemini AI request failed. Please try again.')
       );
   }
 }
@@ -172,7 +172,7 @@ export interface FormattedEngineeringNoteResponse {
 let activeFormatNotesPromise: Promise<FormattedEngineeringNoteResponse> | null = null;
 
 /**
- * Formats and structures field inspector notes via server-side Gemini API (`/api/format-voice-notes`).
+ * Formats and structures field inspector notes directly via browser Gemini API.
  */
 export async function formatEngineeringNotesViaServer(params: {
   rawTranscription: string;

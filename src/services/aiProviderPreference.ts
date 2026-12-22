@@ -8,7 +8,7 @@ export interface AiProviderStatus {
   geminiConfigured: boolean;
   geminiModel: string;
   defaultProvider: 'gemini' | 'none';
-  keySource?: 'GEMINI_API_KEY' | 'API_KEY' | 'VITE_GEMINI_API_KEY' | null;
+  keySource?: 'VITE_GEMINI_API_KEY' | null;
 }
 
 export interface GeminiConnectionTestResult {
