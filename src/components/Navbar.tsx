@@ -43,16 +43,24 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState<boolean>(false);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
         setIsAccountMenuOpen(false);
       }
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setIsMoreMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const isMoreActive =
+    activeTab === 'workflow' || activeTab === 'about' || activeTab === 'privacy';
 
   const btnMotion =
     'transition-colors duration-150 ease-out active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70';
@@ -92,203 +100,214 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px]">
-                <span className="text-amber-300/90 font-bold truncate max-w-[165px] sm:max-w-[220px]">
+                <span className="text-slate-400 font-bold truncate max-w-[190px] sm:max-w-[260px]">
                   {user?.organizationName || (isAr ? 'م. أحمد هليل الذبياني' : 'Eng. Ahmed Al-Zubyani')}
-                </span>
-                <span className="text-slate-600 hidden lg:inline">•</span>
-                <span className="text-emerald-400 font-semibold hidden lg:inline whitespace-nowrap">
-                  {isAr ? 'كود SBC المعتمد' : 'SBC Certified'}
                 </span>
               </div>
             </div>
           </button>
 
-          {/* Desktop Navigation Bar */}
+          {/* Desktop Navigation Bar — one clean unified bar */}
           <nav
             aria-label={isAr ? 'التنقل الرئيسي' : 'Primary navigation'}
-            className="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
+            className="hidden md:flex items-center gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800"
           >
-            {/* Primary Actions */}
-            <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-700/80 shrink-0">
+            <button
+              id="nav-tab-home"
+              type="button"
+              onClick={() => {
+                setActiveTab('inspector');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={navTabClass(
+                activeTab === 'inspector',
+                'bg-slate-700/90 text-white font-black shadow-xs ring-1 ring-slate-500/40',
+                'text-slate-300 hover:bg-slate-800 hover:text-white'
+              )}
+            >
+              <span>{isAr ? 'الرئيسية' : 'Home'}</span>
+            </button>
+
+            <button
+              id="nav-tab-inspect"
+              type="button"
+              onClick={() => {
+                setActiveTab('inspector');
+                if (onStartInspection) onStartInspection();
+              }}
+              className={`flex items-center px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-black ${btnMotion} bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-sm shadow-amber-500/20`}
+            >
+              <span>{isAr ? 'الفحص' : 'Inspect'}</span>
+            </button>
+
+            {hasActiveResult && (
               <button
-                id="nav-tab-home"
+                id="nav-btn-view-report"
                 type="button"
-                onClick={() => {
-                  setActiveTab('inspector');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onClick={onOpenReportModal}
+                className={`flex items-center px-2.5 py-1.5 min-h-[36px] rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-black shadow-sm ${btnMotion}`}
+              >
+                <span>{isAr ? 'التقرير' : 'Report'}</span>
+              </button>
+            )}
+
+            <span className="w-px h-5 bg-slate-700/70 mx-0.5 shrink-0" aria-hidden="true" />
+
+            <button
+              id="nav-tab-sbc"
+              type="button"
+              onClick={() => setActiveTab('sbc')}
+              className={navTabClass(
+                activeTab === 'sbc',
+                'bg-amber-500 text-slate-950 font-black shadow-xs',
+                'text-slate-300 hover:bg-slate-800 hover:text-white'
+              )}
+            >
+              <span>{isAr ? 'كود SBC' : 'SBC Code'}</span>
+            </button>
+
+            <button
+              id="nav-tab-blueprint-library"
+              type="button"
+              onClick={() => setActiveTab('blueprint_library')}
+              className={navTabClass(
+                activeTab === 'blueprint_library',
+                'bg-amber-500 text-slate-950 font-black shadow-xs',
+                'text-slate-300 hover:bg-slate-800 hover:text-white'
+              )}
+            >
+              <span>{isAr ? 'المكتبة' : 'Library'}</span>
+            </button>
+
+            {onOpenProjectsSidebar && (
+              <button
+                id="nav-btn-projects-sidebar"
+                type="button"
+                onClick={onOpenProjectsSidebar}
                 className={navTabClass(
-                  activeTab === 'inspector',
-                  'bg-slate-700/90 text-white font-black shadow-xs ring-1 ring-slate-500/40',
+                  false,
+                  '',
                   'text-slate-300 hover:bg-slate-800 hover:text-white'
                 )}
               >
-                <span>{isAr ? 'الرئيسية' : 'Home'}</span>
+                <span>{isAr ? 'المشاريع' : 'Projects'}</span>
               </button>
+            )}
 
+            {onOpenSiteMapModal && (
               <button
-                id="nav-tab-inspect"
+                id="nav-btn-sitemap"
                 type="button"
-                onClick={() => {
-                  setActiveTab('inspector');
-                  if (onStartInspection) onStartInspection();
-                }}
-                className={`flex items-center px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-black ${btnMotion} bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-sm shadow-amber-500/20`}
+                onClick={onOpenSiteMapModal}
+                className={navTabClass(
+                  false,
+                  '',
+                  'text-slate-300 hover:bg-slate-800 hover:text-white'
+                )}
               >
-                <span>{isAr ? 'الفحص' : 'Inspect'}</span>
+                <span>{isAr ? 'الخريطة' : 'Map'}</span>
               </button>
+            )}
 
-              {hasActiveResult && (
-                <button
-                  id="nav-btn-view-report"
-                  type="button"
-                  onClick={onOpenReportModal}
-                  className={`flex items-center px-2.5 py-1.5 min-h-[36px] rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-black shadow-sm ${btnMotion}`}
-                >
-                  <span>{isAr ? 'التقرير' : 'Report'}</span>
-                </button>
+            <button
+              id="nav-tab-blueprint"
+              type="button"
+              onClick={() => setActiveTab('blueprint')}
+              className={navTabClass(
+                activeTab === 'blueprint',
+                'bg-amber-500 text-slate-950 font-black shadow-xs',
+                'text-slate-300 hover:bg-slate-800 hover:text-white'
               )}
-            </div>
+            >
+              <span>{isAr ? 'المعمارية' : 'Architecture'}</span>
+            </button>
 
-            {/* Engineering Modules */}
-            <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/80 border border-slate-800 shrink-0">
-              <button
-                id="nav-tab-sbc"
-                type="button"
-                onClick={() => setActiveTab('sbc')}
-                className={navTabClass(
-                  activeTab === 'sbc',
-                  'bg-sky-600 text-white font-black shadow-xs',
-                  'text-sky-300 hover:bg-sky-950/70 hover:text-white'
-                )}
-              >
-                <span>{isAr ? 'كود SBC' : 'SBC Code'}</span>
-              </button>
-
-              <button
-                id="nav-tab-blueprint-library"
-                type="button"
-                onClick={() => setActiveTab('blueprint_library')}
-                className={navTabClass(
-                  activeTab === 'blueprint_library',
-                  'bg-emerald-500 text-slate-950 font-black shadow-xs',
-                  'text-emerald-300 hover:bg-emerald-950/70 hover:text-white'
-                )}
-              >
-                <span>{isAr ? 'المكتبة' : 'Library'}</span>
-              </button>
-
-              {onOpenProjectsSidebar && (
-                <button
-                  id="nav-btn-projects-sidebar"
-                  type="button"
-                  onClick={onOpenProjectsSidebar}
-                  className={navTabClass(
-                    false,
-                    '',
-                    'text-teal-300 hover:bg-teal-950/70 hover:text-white'
-                  )}
-                >
-                  <span>{isAr ? 'المشاريع' : 'Projects'}</span>
-                </button>
+            <button
+              id="nav-tab-project-board"
+              type="button"
+              onClick={() => setActiveTab('project_board')}
+              className={navTabClass(
+                activeTab === 'project_board',
+                'bg-amber-500 text-slate-950 font-black shadow-xs',
+                'text-slate-300 hover:bg-slate-800 hover:text-white'
               )}
+            >
+              <span>{isAr ? 'لوحة المشروع' : 'Project Board'}</span>
+            </button>
 
-              {onOpenSiteMapModal && (
-                <button
-                  id="nav-btn-sitemap"
-                  type="button"
-                  onClick={onOpenSiteMapModal}
-                  className={navTabClass(
-                    false,
-                    '',
-                    'text-cyan-300 hover:bg-cyan-950/70 hover:text-white'
-                  )}
+            <span className="w-px h-5 bg-slate-700/70 mx-0.5 shrink-0" aria-hidden="true" />
+
+            {/* More: secondary views grouped in one dropdown */}
+            <div className="relative" ref={moreMenuRef}>
+              <button
+                id="nav-btn-more"
+                type="button"
+                onClick={() => setIsMoreMenuOpen((prev) => !prev)}
+                className={navTabClass(
+                  isMoreActive,
+                  'bg-amber-500 text-slate-950 font-black shadow-xs',
+                  'text-slate-300 hover:bg-slate-800 hover:text-white'
+                )}
+                aria-haspopup="menu"
+                aria-expanded={isMoreMenuOpen}
+              >
+                <span>{isAr ? 'المزيد' : 'More'}</span>
+                <span className="text-[9px] leading-none">▾</span>
+              </button>
+
+              {isMoreMenuOpen && (
+                <div
+                  className={`absolute top-full mt-2 ${
+                    isAr ? 'left-0' : 'right-0'
+                  } w-52 rounded-2xl bg-[#0b1222] border border-slate-700 shadow-2xl overflow-hidden z-50 p-1.5 space-y-1 text-xs`}
+                  role="menu"
                 >
-                  <span>{isAr ? 'الخريطة' : 'Map'}</span>
-                </button>
-              )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      setActiveTab('workflow');
+                    }}
+                    className="w-full text-start px-3 py-2.5 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-amber-300 font-bold transition-colors cursor-pointer"
+                  >
+                    {isAr ? 'الآلية' : 'Workflow'}
+                  </button>
 
-              <button
-                id="nav-tab-blueprint"
-                type="button"
-                onClick={() => setActiveTab('blueprint')}
-                className={navTabClass(
-                  activeTab === 'blueprint',
-                  'bg-indigo-600 text-white font-black shadow-xs',
-                  'text-indigo-300 hover:bg-indigo-950/70 hover:text-white'
-                )}
-              >
-                <span>{isAr ? 'المعمارية' : 'Architecture'}</span>
-              </button>
-
-              <button
-                id="nav-tab-project-board"
-                type="button"
-                onClick={() => setActiveTab('project_board')}
-                className={navTabClass(
-                  activeTab === 'project_board',
-                  'bg-amber-500 text-slate-950 font-black shadow-xs',
-                  'text-amber-300 hover:bg-amber-950/70 hover:text-white'
-                )}
-              >
-                <span>{isAr ? 'لوحة المشروع' : 'Project Board'}</span>
-              </button>
-            </div>
-
-            {/* Secondary Views */}
-            <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/70 border border-slate-800 shrink-0">
-              <button
-                id="nav-tab-workflow"
-                type="button"
-                onClick={() => setActiveTab('workflow')}
-                className={navTabClass(
-                  activeTab === 'workflow',
-                  'bg-amber-500 text-slate-950 font-black shadow-xs',
-                  'text-amber-200/90 hover:bg-amber-950/60 hover:text-white'
-                )}
-              >
-                <span>{isAr ? 'الآلية' : 'Workflow'}</span>
-              </button>
-
-              <button
-                id="nav-tab-about"
-                type="button"
-                onClick={() => setActiveTab('about')}
-                className={navTabClass(
-                  activeTab === 'about',
-                  'bg-amber-500 text-slate-950 font-black shadow-xs',
-                  'text-amber-200/90 hover:bg-amber-950/60 hover:text-white'
-                )}
-              >
-                <span>{isAr ? 'من نحن' : 'About'}</span>
-              </button>
-
-              <button
-                id="nav-tab-privacy"
-                type="button"
-                onClick={() => setActiveTab('privacy')}
-                className={navTabClass(
-                  activeTab === 'privacy',
-                  'bg-emerald-500 text-slate-950 font-black shadow-xs',
-                  'text-emerald-200/90 hover:bg-emerald-950/60 hover:text-white'
-                )}
-              >
-                <span>{isAr ? 'الخصوصية' : 'Privacy'}</span>
-              </button>
-
-              {onOpenFeaturesModal && (
-                <button
-                  id="nav-btn-features"
-                  type="button"
-                  onClick={onOpenFeaturesModal}
-                  className={navTabClass(
-                    false,
-                    '',
-                    'text-amber-300 hover:bg-amber-950/60 hover:text-white'
+                  {onOpenFeaturesModal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMoreMenuOpen(false);
+                        onOpenFeaturesModal();
+                      }}
+                      className="w-full text-start px-3 py-2.5 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-amber-300 font-bold transition-colors cursor-pointer"
+                    >
+                      {isAr ? 'المزايا' : 'Features'}
+                    </button>
                   )}
-                >
-                  <span>{isAr ? 'المزايا' : 'Features'}</span>
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      setActiveTab('about');
+                    }}
+                    className="w-full text-start px-3 py-2.5 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-amber-300 font-bold transition-colors cursor-pointer"
+                  >
+                    {isAr ? 'من نحن' : 'About Us'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      setActiveTab('privacy');
+                    }}
+                    className="w-full text-start px-3 py-2.5 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-amber-300 font-bold transition-colors cursor-pointer"
+                  >
+                    {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
+                  </button>
+                </div>
               )}
             </div>
           </nav>
@@ -301,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="global-language-toggle-btn"
               type="button"
               onClick={toggleLanguage}
-              className={`flex items-center px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-black bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/45 ${btnMotion}`}
+              className={`flex items-center px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-black bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 ${btnMotion}`}
               title={isAr ? 'Switch interface & reports to English (EN)' : 'التبديل إلى اللغة العربية (AR)'}
             >
               <span>{isAr ? 'EN' : 'عربي'}</span>
@@ -448,8 +467,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('sbc')}
               className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 border ${btnMotion} ${
                 activeTab === 'sbc'
-                  ? 'bg-sky-600 text-white border-sky-400 font-black'
-                  : 'bg-slate-900/90 text-sky-300 border-slate-800'
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-black'
+                  : 'bg-slate-900/90 text-slate-300 border-slate-800'
               }`}
             >
               <span>{isAr ? 'كود SBC' : 'SBC Code'}</span>
@@ -460,8 +479,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('blueprint_library')}
               className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 border ${btnMotion} ${
                 activeTab === 'blueprint_library'
-                  ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black'
-                  : 'bg-slate-900/90 text-emerald-300 border-slate-800'
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-black'
+                  : 'bg-slate-900/90 text-slate-300 border-slate-800'
               }`}
             >
               <span>{isAr ? 'المكتبة' : 'Library'}</span>
@@ -483,7 +502,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenProjectsSidebar}
-                className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 bg-slate-900/90 text-teal-300 border border-slate-800 ${btnMotion}`}
+                className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 bg-slate-900/90 text-slate-300 border border-slate-800 ${btnMotion}`}
               >
                 <span>{isAr ? 'المشاريع' : 'Projects'}</span>
               </button>
@@ -493,7 +512,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenSiteMapModal}
-                className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 bg-slate-900/90 text-cyan-300 border border-slate-800 ${btnMotion}`}
+                className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 bg-slate-900/90 text-slate-300 border border-slate-800 ${btnMotion}`}
               >
                 <span>{isAr ? 'الخريطة' : 'Map'}</span>
               </button>
@@ -517,7 +536,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 border ${btnMotion} ${
                 activeTab === 'about'
                   ? 'bg-amber-500 text-slate-950 border-amber-400 font-black'
-                  : 'bg-slate-900/90 text-amber-200 border-slate-800'
+                  : 'bg-slate-900/90 text-slate-300 border-slate-800'
               }`}
             >
               <span>{isAr ? 'من نحن' : 'About'}</span>
@@ -528,8 +547,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('privacy')}
               className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 border ${btnMotion} ${
                 activeTab === 'privacy'
-                  ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black'
-                  : 'bg-slate-900/90 text-emerald-200 border-slate-800'
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-black'
+                  : 'bg-slate-900/90 text-slate-300 border-slate-800'
               }`}
             >
               <span>{isAr ? 'سياسة الخصوصية' : 'Privacy'}</span>
