@@ -2090,6 +2090,14 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
     setIsCameraActive(false);
   };
 
+  // Attach the camera stream once the <video> element actually mounts
+  // (it renders only while isCameraActive, after startCamera stores the stream).
+  useEffect(() => {
+    if (isCameraActive && videoRef.current && mediaStreamRef.current) {
+      videoRef.current.srcObject = mediaStreamRef.current;
+    }
+  }, [isCameraActive]);
+
   const capturePhoto = async () => {
     if (!videoRef.current) return;
 
@@ -2448,6 +2456,14 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       {/* 🎛️ ORGANIZED 4-GROUP ENGINEERING CONTROL CENTER (مركز العمليات والتحكم) */}
       {/* ========================================================================= */}
       <div id="inspection-workspace" className="bg-[#090e1a] rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-2xl scroll-mt-24 space-y-5">
+        {/* Canonical photo file input — always mounted so upload works before any result exists */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileUpload}
+          accept="image/*"
+          className="hidden"
+        />
         
         {/* Workspace Top Header Bar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
@@ -2687,13 +2703,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
                   </span>
                 </button>
 
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  accept="image/*"
-                  className="hidden"
-                />
 
                 {/* 📷 الكاميرا الميدانية */}
                 {!isCameraActive ? (
@@ -3003,13 +3012,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
                     <span>{language === 'ar' ? 'رفع صورة الموقع' : 'Site Photo'}</span>
                   </button>
 
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileUpload}
-                    accept="image/*"
-                    className="hidden"
-                  />
 
                   {!isCameraActive ? (
                     <button
