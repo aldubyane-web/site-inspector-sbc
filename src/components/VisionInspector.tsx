@@ -563,18 +563,26 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
   // the airport locations and their barcodes, read from the bridge catalog.
   const [sharedLocations, setSharedLocations] = useState<SharedCatalogLocation[]>([]);
   const [selectedLocationCode, setSelectedLocationCode] = useState<string>('');
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ok' | 'empty'>('loading');
 
-  useEffect(() => {
-    let alive = true;
+  const loadSharedCatalog = useCallback(() => {
+    setCatalogStatus((prev) => (prev === 'ok' ? prev : 'loading'));
     void fetchSharedCatalog().then((catalog) => {
-      if (alive && catalog && Array.isArray(catalog.locations)) {
+      if (catalog && Array.isArray(catalog.locations) && catalog.locations.length > 0) {
         setSharedLocations(catalog.locations);
+        setCatalogStatus('ok');
+      } else {
+        setCatalogStatus('empty');
       }
     });
-    return () => {
-      alive = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadSharedCatalog();
+    const onFocus = () => loadSharedCatalog();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [loadSharedCatalog]);
 
   const [inspectorNotes, setInspectorNotes] = useState<string>('');
 
@@ -3638,34 +3646,50 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
                   className="w-full bg-[#111a2e] border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:border-amber-400 focus:outline-none"
                 />
               </div>
-              {activeProject?.id === 'proj-madinah-airport' && sharedLocations.length > 0 && (
+              {activeProject?.id === 'proj-madinah-airport' && (
                 <div>
                   <label className="text-[10px] text-slate-400 block mb-1 font-bold">
                     {language === 'ar' ? 'الموقع (باركود) — من تطبيق الباركود' : 'Location (Barcode) — from the Barcode app'}
                   </label>
-                  <select
-                    value={selectedLocationCode}
-                    onChange={(e) => {
-                      const code = e.target.value;
-                      setSelectedLocationCode(code);
-                      const room = sharedLocations.find((l) => l.barcode === code);
-                      if (room) {
-                        setLocation(
-                          [room.name_ar, room.zone, room.floor].filter(Boolean).join(' — ')
-                        );
-                      }
-                    }}
-                    className="w-full bg-[#111a2e] border border-cyan-500/40 text-cyan-200 rounded-lg px-2.5 py-1.5 focus:border-cyan-400 focus:outline-none font-bold"
-                  >
-                    <option value="">
-                      {language === 'ar' ? '— بدون ربط بموقع —' : '— No location link —'}
-                    </option>
-                    {sharedLocations.map((l) => (
-                      <option key={l.barcode} value={l.barcode}>
-                        {l.barcode} — {l.name_ar}
+                  {catalogStatus === 'ok' ? (
+                    <select
+                      value={selectedLocationCode}
+                      onChange={(e) => {
+                        const code = e.target.value;
+                        setSelectedLocationCode(code);
+                        const room = sharedLocations.find((l) => l.barcode === code);
+                        if (room) {
+                          setLocation(
+                            [room.name_ar, room.zone, room.floor].filter(Boolean).join(' — ')
+                          );
+                        }
+                      }}
+                      className="w-full bg-[#111a2e] border border-cyan-500/40 text-cyan-200 rounded-lg px-2.5 py-1.5 focus:border-cyan-400 focus:outline-none font-bold"
+                    >
+                      <option value="">
+                        {language === 'ar' ? '— بدون ربط بموقع —' : '— No location link —'}
                       </option>
-                    ))}
-                  </select>
+                      {sharedLocations.map((l) => (
+                        <option key={l.barcode} value={l.barcode}>
+                          {l.barcode} — {l.name_ar}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={loadSharedCatalog}
+                      className="w-full bg-[#111a2e] border border-slate-600 text-slate-300 rounded-lg px-2.5 py-1.5 font-bold cursor-pointer"
+                    >
+                      {catalogStatus === 'loading'
+                        ? language === 'ar'
+                          ? 'جارٍ تحميل مواقع الباركود...'
+                          : 'Loading barcode locations...'
+                        : language === 'ar'
+                          ? 'مواقع الباركود غير محمّلة — اضغط لإعادة المحاولة'
+                          : 'Barcode locations not loaded — tap to retry'}
+                    </button>
+                  )}
                 </div>
               )}
               <div>
