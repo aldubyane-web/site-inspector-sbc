@@ -2046,40 +2046,63 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
     }
   };
 
-  // Camera handling
+  // Camera handling — tries progressively simpler constraints, and every
+  // failure lands in cameraError (which IS rendered above the workspace),
+  // never in silence.
   const startCamera = async () => {
     setCameraError(null);
-    try {
-      if (!navigator?.mediaDevices?.getUserMedia) {
-        throw new Error(
-          language === 'ar'
-            ? 'متصفحك لا يدعم الوصول المباشر لكاميرا الويب.'
-            : 'Your browser does not support webcam access directly.'
-        );
-      }
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      setCameraError(
+        language === 'ar'
+          ? 'متصفحك لا يدعم الوصول المباشر لكاميرا الويب. افتح الموقع في متصفح كروم، أو استخدم زر "رفع صورة".'
+          : 'Your browser does not support direct webcam access. Open the site in Chrome, or use "Upload Photo".'
+      );
+      return;
+    }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'environment',
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-      });
+    const attempts: MediaStreamConstraints[] = [
+      { video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } },
+      { video: { facingMode: 'environment' } },
+      { video: true },
+    ];
 
-      mediaStreamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+    let lastErr: any = null;
+    for (const constraints of attempts) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        mediaStreamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        setIsCameraActive(true);
+        return;
+      } catch (err: any) {
+        lastErr = err;
+        console.warn('Camera attempt failed:', err?.name || err);
       }
-      setIsCameraActive(true);
-    } catch (err: any) {
-      console.warn('Camera stream error:', err);
+    }
+
+    const errName = lastErr?.name || '';
+    if (errName === 'NotAllowedError' || errName === 'SecurityError') {
+      setCameraError(
+        language === 'ar'
+          ? 'إذن الكاميرا مرفوض من المتصفح. من شريط العنوان اضغط أيقونة القفل/الضبط ثم اسمح بالكاميرا لهذا الموقع، أو استخدم زر "رفع صورة".'
+          : 'Camera permission is blocked by the browser. Use the lock/tune icon in the address bar to allow the camera for this site, or use "Upload Photo".'
+      );
+    } else if (errName === 'NotFoundError' || errName === 'OverconstrainedError' || errName === 'NotReadableError') {
+      setCameraError(
+        language === 'ar'
+          ? 'لم تُفتح الكاميرا: إما لا توجد كاميرا متاحة أو أنها مشغولة بتطبيق آخر. أغلق التطبيق الآخر وحاول مجددًا، أو استخدم زر "رفع صورة".'
+          : 'The camera did not open: no camera is available or it is busy in another app. Close the other app and retry, or use "Upload Photo".'
+      );
+    } else {
       setCameraError(
         language === 'ar'
           ? 'تعذر تشغيل الكاميرا. تأكد أنك فتحت الموقع في متصفح كروم نفسه وسمحت بالكاميرا، أو استخدم زر "رفع صورة" لاختيار صورة من جهازك.'
           : 'Could not start the camera. Make sure you opened the site in Chrome itself and allowed camera access, or use "Upload Photo" to pick an image from your device.'
       );
-      setIsCameraActive(false);
     }
+    setIsCameraActive(false);
   };
 
   const stopCamera = () => {
@@ -2464,6 +2487,19 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
           accept="image/*"
           className="hidden"
         />
+
+        {cameraError && (
+          <div className="rounded-2xl border border-rose-500/50 bg-rose-950/60 px-4 py-3 text-rose-200 text-xs font-bold flex items-center justify-between gap-3">
+            <span>{cameraError}</span>
+            <button
+              type="button"
+              onClick={() => setCameraError(null)}
+              className="shrink-0 px-2 py-1 rounded-lg bg-rose-900/70 border border-rose-500/40 text-rose-100 cursor-pointer"
+            >
+              {language === 'ar' ? 'إغلاق' : 'Dismiss'}
+            </button>
+          </div>
+        )}
         
         {/* Workspace Top Header Bar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
