@@ -275,7 +275,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
   const currentSampleCases = getSampleCases(language);
 
   // Core Inspection State
-  const [selectedImage, setSelectedImage] = useState<string | null>(currentSampleCases[0]?.imageUrl || null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [selectedMimeType, setSelectedMimeType] = useState<string>('image/jpeg');
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
@@ -1595,23 +1595,10 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
           }
         : null;
 
-      let usedDemoFallback = false;
-      const demoFallbackPayload: InspectionResult | null = !extractedData
-        ? (() => {
-            usedDemoFallback = true;
-            return buildDemoSbcFallbackInspection({
-              elementType: targetElementType,
-              imageUrl: targetImage,
-              language,
-              projectName,
-              location,
-              blueprintTitle: currentBlueprintItem?.name,
-              checklist: inspectionChecklist,
-              latitude: siteLatitude,
-              longitude: siteLongitude,
-            });
-          })()
-        : null;
+      // No demo fallback: if the live AI returned no usable data, surface an
+      // honest failure below instead of inventing findings for the photo.
+      const usedDemoFallback = false;
+      const demoFallbackPayload: InspectionResult | null = null;
 
       const resolvedInput = extractedData || demoFallbackPayload;
 
@@ -1802,48 +1789,14 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       }
     } catch (error: any) {
       console.error('Inspection execution error:', error);
-      const nowIso = safeToISOString();
-      const gridRef = latLngToUtmGridReference(siteLatitude, siteLongitude);
-      const fallbackRaw = buildDemoSbcFallbackInspection({
-        elementType: targetElementType,
-        imageUrl: targetImage,
-        language,
-        projectName,
-        location,
-        blueprintTitle: currentBlueprintItem?.name,
-        checklist: inspectionChecklist,
-        latitude: siteLatitude,
-        longitude: siteLongitude,
-      });
-      const fallback: InspectionResult = {
-        ...fallbackRaw,
-        isDemoFallback: true,
-        apiErrorMessage: error?.message || (language === 'ar' ? 'تعذر الاتصال بخادم Gemini المباشر' : 'Live Gemini server call failed'),
-        gpsAccuracyMeters: siteGpsAccuracy,
-        gridReference: gridRef,
-        capturedAt: nowIso,
-        locationName: location,
-        engineerReviewStatus: 'pending_review',
-        findings: (fallbackRaw.findings || []).map((f) => ({
-          ...f,
-          aiDraft: true,
-          engineerReviewStatus: 'pending_review',
-          mapLocation: f.mapLocation || {
-            latitude: siteLatitude,
-            longitude: siteLongitude,
-            gpsAccuracyMeters: siteGpsAccuracy,
-            locationName: location,
-            gridReference: gridRef,
-            capturedAt: nowIso,
-            projectName,
-            elementCategory: fallbackRaw.summary.elementCategory,
-          },
-        })),
-      };
-      setActiveResult(fallback);
-      onReportGenerated(fallback);
-      setInspectionProgressStep(4);
-      setInspectionStatus('completed');
+      // Honest failure: never substitute demo findings for a real photo.
+      setInspectionStatus('failed');
+      setInspectionError(
+        error?.message ||
+          (language === 'ar'
+            ? 'تعذر الاتصال بخدمة التحليل. تحقق من الاتصال ومفتاح التحليل ثم أعد المحاولة.'
+            : 'Live analysis call failed. Check connectivity and the analysis key, then retry.')
+      );
     } finally {
       inspectionInFlightRef.current = false;
       setIsAnalyzing(false);
