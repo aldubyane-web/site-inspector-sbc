@@ -4,7 +4,6 @@ import {
   InspectionResult,
   SeverityLevel,
   Finding,
-  SampleCase,
   StructuralElementType,
   MeasurementItem,
   CalibrationScale,
@@ -25,8 +24,6 @@ import {
   BlueprintDeviationPin,
   EngineerReviewStatus,
 } from '../types';
-import { getSampleCases } from '../data/sampleCases';
-import { DEMO_SITE_PHOTOS } from '../data/demoAssets';
 import {
   INITIAL_INSPECTIONS,
   loadDailyReports,
@@ -272,7 +269,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
     }
   };
 
-  const currentSampleCases = getSampleCases(language);
 
   // Core Inspection State
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -351,27 +347,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
   });
 
   // Quick Sample Cases Bar Visibility State (Default hidden as requested: مخفي افتراضياً)
-  const [showQuickCases, setShowQuickCases] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('sbc_show_quick_cases');
-      return saved === 'true'; // Default is false (مخفي افتراضياً)
-    } catch {
-      return false;
-    }
-  });
-
-  const toggleQuickCases = () => {
-    setShowQuickCases((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('sbc_show_quick_cases', String(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
-
   // On-image Drawing Annotations and Spirit Level / Plumb Tools
   const [drawingAnnotations, setDrawingAnnotations] = useState<DrawingAnnotation[]>([]);
   const [levelPlumbTools, setLevelPlumbTools] = useState<LevelPlumbTool[]>([]);
@@ -501,9 +476,9 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
           }));
         }
       }
-      return INITIAL_INSPECTIONS;
+      return [];
     } catch {
-      return INITIAL_INSPECTIONS;
+      return [];
     }
   });
 
@@ -1325,15 +1300,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
   }, []);
 
   // Switch to a sample photo and run live real AI vision inspection (never load pre-baked templates)
-  const handleSelectSampleCase = (sample: SampleCase) => {
-    setSelectedImage(sample.imageUrl);
-    setSelectedMimeType('image/jpeg');
-    stopCamera();
-    setActiveResult(null);
-    setSelectedFindingId(null);
-    executeInspection(sample.imageUrl, 'image/jpeg');
-  };
-
   // Clear / Remove the current image
   const handleClearImage = () => {
     setSelectedImage(null);
@@ -2478,70 +2444,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       />
       )}
 
-      {/* Quick Interactive Engineering Test Cases Bar (Hide/Show Toggleable - Default Hidden) */}
-      {!showQuickCases ? (
-        <div className="flex items-center justify-start px-1">
-          <button
-            id="btn-show-quick-cases"
-            type="button"
-            onClick={toggleQuickCases}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-800/90 bg-[#090f1d]/90 hover:bg-slate-800 text-slate-400 hover:text-amber-300 text-xs font-semibold transition-all cursor-pointer shadow-sm hover:border-amber-500/40 group active:scale-95"
-            title={language === 'ar' ? 'انقر لإظهار شريط حالات الفحص الهندسية النموذجية' : 'Click to display standard engineering test cases bar'}
-          >
-            
-            
-            <span>{t('quickCasesLabel').replace(':', '')}</span>
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-800/90 text-amber-400 font-mono border border-slate-700/60">
-              {currentSampleCases.length}
-            </span>
-            <span className="text-[11px] text-slate-400 group-hover:text-amber-300 flex items-center gap-1">
-              
-              <span>{language === 'ar' ? 'إظهار' : 'Show'}</span>
-            </span>
-            
-          </button>
-        </div>
-      ) : (
-        <div className="bg-[#090f1d] p-3.5 sm:p-4 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg transition-all animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center gap-2">
-            
-            
-            <span className="text-slate-300 font-bold">{t('quickCasesLabel')}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-amber-400 font-mono border border-slate-700">
-              {currentSampleCases.length} {language === 'ar' ? 'حالات' : 'cases'}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {currentSampleCases.map((sample) => (
-              <button
-                key={sample.id}
-                onClick={() => handleSelectSampleCase(sample)}
-                className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                  selectedImage === sample.imageUrl
-                    ? 'bg-gradient-to-r from-[#e5b842] to-[#dfa938] text-slate-950 border-amber-400 shadow-md shadow-amber-500/20'
-                    : 'bg-[#0f172a] text-slate-300 border-slate-700/70 hover:border-amber-500/50 hover:bg-slate-800'
-                }`}
-              >
-                {sample.title.split('-')[0].slice(0, 32)}
-              </button>
-            ))}
-
-            {/* Close / Hide Button */}
-            <button
-              id="btn-hide-quick-cases"
-              type="button"
-              onClick={toggleQuickCases}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700/80 bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all cursor-pointer shadow-sm hover:border-slate-600 active:scale-95"
-              title={language === 'ar' ? 'إغلاق وإخفاء شريط الحالات' : 'Close and hide test cases bar'}
-            >
-              
-              <span>{language === 'ar' ? 'إخفاء' : 'Hide'}</span>
-              
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* ========================================================================= */}
       {/* 🎛️ ORGANIZED 4-GROUP ENGINEERING CONTROL CENTER (مركز العمليات والتحكم) */}
@@ -2569,25 +2471,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
 
           <div className="flex items-center gap-2">
             {/* Quick Sample Cases Toggle Button in Header */}
-            <button
-              id="btn-header-quick-cases-toggle"
-              type="button"
-              onClick={toggleQuickCases}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                showQuickCases
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm'
-                  : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700'
-              }`}
-              title={
-                showQuickCases
-                  ? (language === 'ar' ? 'إخفاء شريط الحالات النموذجية' : 'Hide Sample Cases')
-                  : (language === 'ar' ? 'إظهار شريط الحالات الهندسية النموذجية' : 'Show Sample Cases')
-              }
-            >
-              
-              <span>{language === 'ar' ? 'الحالات النموذجية' : 'Sample Cases'}</span>
-              
-            </button>
 
             <button
               id="btn-projects-archive-sidebar"
@@ -4087,47 +3970,6 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
               </button>
             </div>
 
-            {/* Quick Demo Site Photos Selector Strip */}
-            <div className="bg-[#060a14] px-4 py-3 border-t border-slate-800/80 space-y-2">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-black text-amber-300">
-                  {language === 'ar' ? 'صور موقع ميدانية تجريبية سريعة (بدون إنترنت):' : 'Quick Demo Site Photos (Offline Ready):'}
-                </span>
-                <span className="text-slate-500 font-mono text-[10px]">
-                  {siteLatitude.toFixed(4)}°N, {siteLongitude.toFixed(4)}°E
-                </span>
-              </div>
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {DEMO_SITE_PHOTOS.map((photo) => {
-                  const active = selectedImage === photo.url;
-                  return (
-                    <button
-                      key={photo.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedImage(photo.url);
-                        setSelectedMimeType('image/jpeg');
-                        setSelectedFindingId(null);
-                      }}
-                      className={`shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs transition-all cursor-pointer ${
-                        active
-                          ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-black'
-                          : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
-                      }`}
-                    >
-                      <img
-                        src={photo.url}
-                        alt={language === 'ar' ? photo.labelAr : photo.labelEn}
-                        className="w-8 h-8 rounded-lg object-cover border border-slate-700"
-                      />
-                      <span className="text-[11px] whitespace-nowrap">
-                        {language === 'ar' ? photo.labelAr : photo.labelEn}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             {/* Interactive SBC Field Inspection Checklist */}
             <div className="bg-[#090e1a] border-t border-slate-800/80 px-4 py-3 space-y-2.5">
