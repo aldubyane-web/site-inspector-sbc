@@ -2436,6 +2436,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       return matchSeverity && matchCategory;
     }) || [];
 
+  const hasResult = Boolean(activeResult);
   return (
     <div dir={dir} className="space-y-6 pb-12">
       {/* Architectural Hero (Matching User's Provided Reference Identity & Layout) */}
@@ -2451,6 +2452,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       />
 
       {/* Executive Engineering Operations Dashboard */}
+      {hasResult && (
       <EngineeringDashboard
         projects={projectFiles}
         activeProjectId={activeProjectId}
@@ -2474,6 +2476,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
         onOpenMap={() => setIsSiteMapModalOpen(true)}
         onResetDemoData={handleResetDemoData}
       />
+      )}
 
       {/* Quick Interactive Engineering Test Cases Bar (Hide/Show Toggleable - Default Hidden) */}
       {!showQuickCases ? (
@@ -2603,7 +2606,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
             </button>
 
             {/* قسم المعايير والكودات في القائمة الجانبية لـ مراقب الموقع الهندسي فقط — محجوب تماماً في تطبيق الرؤيا */}
-            {!isRuya && (
+            {!isRuya && hasResult && (
               <button
                 id="btn-sidebar-standards-codes"
                 onClick={() => {
@@ -2675,7 +2678,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
         </div>
 
         {/* شريط الميزات الأساسية لمراقب الموقع الهندسي فقط */}
-        {!isRuya && (
+        {!isRuya && hasResult && (
           <div className="rounded-2xl p-2.5 bg-gradient-to-r from-[#0d162d] via-[#101b35] to-[#0d162d] border border-amber-500/35 shadow-xl backdrop-blur-md mb-3 flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in duration-300">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-400" />
@@ -2758,7 +2761,7 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
         {/* ========================================================= */}
         {/* COMPACT TOP BAR RIBBON (Default) vs EXPANDED 4 CARDS      */}
         {/* ========================================================= */}
-        {isTopBarCompact ? (
+        {!hasResult ? null : isTopBarCompact ? (
           <div className="group/topbar rounded-2xl p-2.5 bg-gradient-to-r from-[#060b17] via-[#0b1424] to-[#060b17] border border-slate-800 shadow-2xl backdrop-blur-md transition-all duration-300">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               
