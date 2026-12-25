@@ -2067,7 +2067,7 @@ export const BlueprintComparisonModal: React.FC<BlueprintComparisonModalProps> =
                   {language === 'ar' ? 'محرك مقارنة المخطط بالواقع:' : 'Comparison AI Engine:'}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-black font-mono">
-                  Gemini ({aiProviderStatus?.geminiModel || 'gemini-4-hydrogen'})
+                  Gemini ({aiProviderStatus?.geminiModel || 'gemini-2.5-flash'})
                 </span>
                 <button
                   type="button"
@@ -2156,7 +2156,7 @@ export const BlueprintComparisonModal: React.FC<BlueprintComparisonModalProps> =
                         ? language === 'ar'
                           ? 'تحليل تجريبي (Demo Fallback)'
                           : 'Demo Analysis (Fallback)'
-                        : `Gemini AI (${activeResult.aiProviderInfo?.modelUsed || 'gemini-4-hydrogen'})`}
+                        : `Gemini AI (${activeResult.aiProviderInfo?.modelUsed || 'gemini-2.5-flash'})`}
                     </span>
                     <span className="font-black">
                       {reviewStatus === 'approved'
