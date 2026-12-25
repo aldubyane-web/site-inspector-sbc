@@ -18,8 +18,8 @@ import {
   type FormattedEngineeringNoteResponse,
 } from './geminiDirectClient';
 
-const GEMINI_PRIMARY_MODEL = 'gemini-2.5-flash';
-const GEMINI_FALLBACK_MODEL = 'gemini-2.5-flash-lite';
+const GEMINI_PRIMARY_MODEL = 'gemini-3.5-flash';
+const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
 const PROHIBITED_LEGACY_MODELS = new Set([
   'gemini-1.5-flash',

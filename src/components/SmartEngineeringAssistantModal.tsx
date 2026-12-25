@@ -325,7 +325,7 @@ export const SmartEngineeringAssistantModal: React.FC<SmartEngineeringAssistantM
 
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-black font-mono">
-              Gemini ({aiProviderStatus?.geminiModel || 'gemini-2.5-flash'})
+              Gemini ({aiProviderStatus?.geminiModel || 'gemini-3.5-flash'})
             </span>
 
             <button
