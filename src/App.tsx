@@ -15,6 +15,7 @@ import { OfficialReportModal } from './components/OfficialReportModal';
 import { EngineeringFeaturesModal } from './components/EngineeringFeaturesModal';
 import { OfficialDomainModal } from './components/OfficialDomainModal';
 import { BlueprintLibraryView } from './components/BlueprintLibraryView';
+import { ProjectBoardPage } from './bridge/ProjectBoardPage';
 import { SiteMapSatelliteModal } from './components/SiteMapSatelliteModal';
 import { SubscriptionInvoiceModal } from './components/SubscriptionInvoiceModal';
 import { GooglePlayLaunchModal } from './components/GooglePlayLaunchModal';
@@ -258,6 +259,9 @@ export default function App() {
         )}
 
         {activeTab === 'blueprint' && <SystemBlueprintView />}
+
+        {/* Project Board — shared tasks view (bridge) */}
+        {activeTab === 'project_board' && <ProjectBoardPage />}
 
         {activeTab === 'sbc' && (
           <SBCExplorer

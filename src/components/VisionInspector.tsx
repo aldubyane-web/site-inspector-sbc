@@ -76,6 +76,7 @@ import {
   loadAllProjectFiles,
   safeLocalStorageSet,
 } from '../services/largeStorage';
+import { syncInspectionRecordsToBridge } from '../bridge/inspectorBridge';
 import { prepareMediaForGeminiVision } from '../utils/imageOptimizer';
 import { getLibraryBlueprintById } from '../services/blueprintLibraryStorage';
 import { inspectSiteImageDirect, compareBlueprintDirect } from '../services/geminiBrowserEngine';
@@ -542,6 +543,13 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
     saveAllInspectionRecords(historyRecords).catch((e) => {
       console.warn('DataVault history save notice:', e);
     });
+  }, [historyRecords]);
+
+  // Shared-table bridge (additive, fire-and-forget): after the local
+  // save above, mirror the same records into the shared "tasks"
+  // collection. The bridge never blocks or breaks this flow.
+  useEffect(() => {
+    void syncInspectionRecordsToBridge(historyRecords);
   }, [historyRecords]);
 
   useEffect(() => {

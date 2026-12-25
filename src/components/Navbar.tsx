@@ -9,6 +9,7 @@ export type AppNavTab =
   | 'blueprint_library'
   | 'blueprint'
   | 'sbc'
+  | 'project_board'
   | 'about'
   | 'workflow'
   | 'privacy';
@@ -218,6 +219,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               >
                 <span>{isAr ? 'المعمارية' : 'Architecture'}</span>
+              </button>
+
+              <button
+                id="nav-tab-project-board"
+                type="button"
+                onClick={() => setActiveTab('project_board')}
+                className={navTabClass(
+                  activeTab === 'project_board',
+                  'bg-amber-500 text-slate-950 font-black shadow-xs',
+                  'text-amber-300 hover:bg-amber-950/70 hover:text-white'
+                )}
+              >
+                <span>{isAr ? 'لوحة المشروع' : 'Project Board'}</span>
               </button>
             </div>
 
@@ -451,6 +465,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               <span>{isAr ? 'المكتبة' : 'Library'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('project_board')}
+              className={`snap-start min-h-[38px] px-3 rounded-xl font-bold flex items-center shrink-0 border ${btnMotion} ${
+                activeTab === 'project_board'
+                  ? 'bg-amber-500 text-slate-950 border-amber-400 font-black'
+                  : 'bg-slate-900/90 text-amber-300 border-slate-800'
+              }`}
+            >
+              <span>{isAr ? 'لوحة المشروع' : 'Project Board'}</span>
             </button>
 
             {onOpenProjectsSidebar && (
