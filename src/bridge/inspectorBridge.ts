@@ -75,7 +75,7 @@ export async function syncInspectionRecordToBridge(
   try {
     if (!record || !record.id) return;
     const result = await upsertInspectorTask({
-      taskId: record.id,
+      taskId: record.bridgeTaskId || record.id,
       projectId: record.projectId || BRIDGE_PROJECT_ID,
       fields: mapRecordToBridgeFields(record),
     });

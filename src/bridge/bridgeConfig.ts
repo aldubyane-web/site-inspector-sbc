@@ -32,6 +32,9 @@ export const FIRESTORE_DATABASE_ID = firebaseConfig.firestoreDatabaseId;
 /** The single shared collection both apps read and write. */
 export const TASKS_COLLECTION = 'tasks';
 
+/** Shared project/location catalog (published by the Barcode app, read by the Inspector). */
+export const CATALOG_COLLECTION = 'catalog';
+
 /**
  * Default shared project identifier. Every bridged record carries
  * a project_id; apps that have their own current-project id use it,

@@ -657,6 +657,10 @@ export interface FavoriteObservationItem {
 export interface SavedInspectionRecord {
   id: string;
   projectId?: string;
+  /** Bridge: when the inspector picked a shared-catalog location, the
+      inspection is filed in the shared table under this barcode
+      (task_id), so a barcode scan updates THIS record's progress. */
+  bridgeTaskId?: string;
   title: string;
   projectName: string;
   location: string;

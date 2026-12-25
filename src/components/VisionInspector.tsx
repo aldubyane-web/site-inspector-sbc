@@ -73,6 +73,7 @@ import {
   safeLocalStorageSet,
 } from '../services/largeStorage';
 import { syncInspectionRecordsToBridge } from '../bridge/inspectorBridge';
+import { fetchSharedCatalog, type SharedCatalogLocation } from '../bridge/tasksBridge';
 import { prepareMediaForGeminiVision } from '../utils/imageOptimizer';
 import { getLibraryBlueprintById } from '../services/blueprintLibraryStorage';
 import { inspectSiteImageDirect, compareBlueprintDirect } from '../services/geminiBrowserEngine';
@@ -558,6 +559,23 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
   }, [pendingNcrPrefill]);
 
   // Field Inspector Site Notes & Observations State (empty by default so no unrelated bias is injected into AI inspection)
+  // Shared catalog from the Barcode app (same projects/items in both apps):
+  // the airport locations and their barcodes, read from the bridge catalog.
+  const [sharedLocations, setSharedLocations] = useState<SharedCatalogLocation[]>([]);
+  const [selectedLocationCode, setSelectedLocationCode] = useState<string>('');
+
+  useEffect(() => {
+    let alive = true;
+    void fetchSharedCatalog().then((catalog) => {
+      if (alive && catalog && Array.isArray(catalog.locations)) {
+        setSharedLocations(catalog.locations);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const [inspectorNotes, setInspectorNotes] = useState<string>('');
 
   // Field Inspector Notes Visibility Toggle (Hidden by default to keep UI clean, preserved in background)
@@ -1709,6 +1727,10 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       const newRecord: SavedInspectionRecord = {
         id: `REC-${Date.now()}`,
         projectId: activeProject?.id,
+        bridgeTaskId:
+          activeProject?.id === 'proj-madinah-airport' && selectedLocationCode
+            ? selectedLocationCode
+            : undefined,
         timestamp: safeToISOString(),
         dateFormatted: withMeta.inspectedAt,
         title: withMeta.summary.title,
@@ -3616,6 +3638,36 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
                   className="w-full bg-[#111a2e] border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:border-amber-400 focus:outline-none"
                 />
               </div>
+              {activeProject?.id === 'proj-madinah-airport' && sharedLocations.length > 0 && (
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1 font-bold">
+                    {language === 'ar' ? 'الموقع (باركود) — من تطبيق الباركود' : 'Location (Barcode) — from the Barcode app'}
+                  </label>
+                  <select
+                    value={selectedLocationCode}
+                    onChange={(e) => {
+                      const code = e.target.value;
+                      setSelectedLocationCode(code);
+                      const room = sharedLocations.find((l) => l.barcode === code);
+                      if (room) {
+                        setLocation(
+                          [room.name_ar, room.zone, room.floor].filter(Boolean).join(' — ')
+                        );
+                      }
+                    }}
+                    className="w-full bg-[#111a2e] border border-cyan-500/40 text-cyan-200 rounded-lg px-2.5 py-1.5 focus:border-cyan-400 focus:outline-none font-bold"
+                  >
+                    <option value="">
+                      {language === 'ar' ? '— بدون ربط بموقع —' : '— No location link —'}
+                    </option>
+                    {sharedLocations.map((l) => (
+                      <option key={l.barcode} value={l.barcode}>
+                        {l.barcode} — {l.name_ar}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="text-[10px] text-slate-400 block mb-1 font-bold">Lat / Lng</label>
                 <div className="flex items-center gap-1">

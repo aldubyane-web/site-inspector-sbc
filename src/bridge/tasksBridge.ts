@@ -47,6 +47,7 @@ import {
   firebaseConfig,
   FIRESTORE_DATABASE_ID,
   TASKS_COLLECTION,
+  CATALOG_COLLECTION,
   BRIDGE_PROJECT_ID,
 } from './bridgeConfig';
 
@@ -298,5 +299,67 @@ export async function listAllTasks(): Promise<
     return { status: 'ok', tasks };
   } catch (e) {
     return { status: 'error', error: errorText(e) };
+  }
+}
+
+// ------------------------------------------------------------
+// Shared catalog: the Barcode app publishes its project/location
+// catalog (the airport locations and their barcodes) here, and
+// the Inspector reads it so both apps offer the SAME projects and
+// items. One document per project in the "catalog" collection.
+// ------------------------------------------------------------
+export interface SharedCatalogLocation {
+  barcode: string;
+  name_ar: string;
+  name_en?: string;
+  zone?: string;
+  floor?: string;
+  category?: string;
+  progress?: number;
+}
+
+export interface SharedCatalog {
+  project_id: string;
+  project_name: string;
+  locations: SharedCatalogLocation[];
+}
+
+/** Publish (merge) the shared catalog for a project. Never throws. */
+export async function publishSharedCatalog(
+  catalog: SharedCatalog & { source?: string }
+): Promise<BridgeResult> {
+  try {
+    const db = getBridgeDb();
+    if (!db) return { status: 'error', error: 'bridge-db-unavailable' };
+    if (!(await ensureBridgeAuth())) return { status: 'error', error: 'bridge-auth-failed' };
+    await setDoc(
+      doc(db, CATALOG_COLLECTION, catalog.project_id),
+      { ...catalog, updated_at: serverTimestamp() },
+      { merge: true }
+    );
+    return { status: 'ok' };
+  } catch (e) {
+    return { status: 'error', error: errorText(e) };
+  }
+}
+
+/** Read the shared catalog for a project (null when absent). Never throws. */
+export async function fetchSharedCatalog(
+  projectId: string = BRIDGE_PROJECT_ID
+): Promise<SharedCatalog | null> {
+  try {
+    const db = getBridgeDb();
+    if (!db) return null;
+    if (!(await ensureBridgeAuth())) return null;
+    const snap = await getDoc(doc(db, CATALOG_COLLECTION, projectId));
+    if (!snap.exists()) return null;
+    const d = snap.data() as Record<string, unknown>;
+    return {
+      project_id: (d.project_id as string) || projectId,
+      project_name: (d.project_name as string) || '',
+      locations: Array.isArray(d.locations) ? (d.locations as SharedCatalogLocation[]) : [],
+    };
+  } catch {
+    return null;
   }
 }
