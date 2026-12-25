@@ -16,7 +16,6 @@ import {
 import { SiteLogo } from './SiteLogo';
 import { safeToLocaleDateString, safeFormatTime, getSafeNow } from '../utils/dateUtils';
 import { useI18n } from '../i18n';
-import { DEMO_IMAGES, DEMO_SITE_PHOTOS } from '../data/demoAssets';
 import {
   getNcrStatusMeta,
   isNcrClosed,
@@ -102,7 +101,7 @@ export const RectificationLogModal: React.FC<RectificationLogModalProps> = ({
     return d.toISOString().split('T')[0];
   });
   const [newActionMethod, setNewActionMethod] = useState<string>('');
-  const [newBeforeImg, setNewBeforeImg] = useState<string>(DEMO_IMAGES.concreteHoneycomb);
+  const [newBeforeImg, setNewBeforeImg] = useState<string>('');
 
   // Inline edit fields on selected item
   const [editDeadline, setEditDeadline] = useState<string>('');
@@ -272,7 +271,7 @@ export const RectificationLogModal: React.FC<RectificationLogModalProps> = ({
         : '',
       elementCategory: newElementCat.trim(),
       locationDetails: newLocation.trim() || (isAr ? 'موقع التنفيذ النشط' : 'Active Site Zone'),
-      beforeImageUrl: newBeforeImg || DEMO_IMAGES.concreteHoneycomb,
+      beforeImageUrl: newBeforeImg,
       responsibleParty: newResponsible.trim() || (isAr ? 'المقاول الرئيسي' : 'Contractor'),
       timeframe: `${isAr ? 'حتى' : 'Due'} ${newDeadline}`,
       deadlineDate: newDeadline,
@@ -788,20 +787,6 @@ export const RectificationLogModal: React.FC<RectificationLogModalProps> = ({
                     >
                       {isAr ? 'رفع صورة من الجهاز' : 'Upload Photo'}
                     </button>
-                    {DEMO_SITE_PHOTOS.slice(0, 3).map((dp) => (
-                      <button
-                        key={dp.id}
-                        type="button"
-                        onClick={() => setNewBeforeImg(dp.url)}
-                        className={`px-2 py-1 rounded border text-[11px] font-bold cursor-pointer ${
-                          newBeforeImg === dp.url
-                            ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
-                            : 'bg-white border-slate-300 text-slate-600'
-                        }`}
-                      >
-                        {isAr ? dp.labelAr : dp.labelEn}
-                      </button>
-                    ))}
                   </div>
                 </div>
 
@@ -1116,7 +1101,7 @@ export const RectificationLogModal: React.FC<RectificationLogModalProps> = ({
                         onClick={() =>
                           onUpdateItem({
                             ...selectedItem,
-                            afterImageUrl: DEMO_IMAGES.rectifiedConcrete,
+                            afterImageUrl: '',
                             status:
                               selectedItem.status === 'pending'
                                 ? 'rectified'

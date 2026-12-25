@@ -14,7 +14,6 @@ import React, { useState, useEffect } from 'react';
 import { NasaSpaceData, InspectionResult } from '../types';
 import { useI18n } from '../i18n';
 import { optimizeImageForVision } from '../utils/imageOptimizer';
-import { DEMO_IMAGES } from '../data/demoAssets';
 import {
   SAUDI_PROJECT_LOCATIONS,
   LocationPreset,
@@ -704,7 +703,7 @@ export const NasaSpaceDataModal: React.FC<NasaSpaceDataModalProps> = ({
                             const target = e.target as HTMLImageElement;
                             if (!target.dataset.fallbackApplied) {
                               target.dataset.fallbackApplied = '1';
-                              target.src = DEMO_IMAGES.structuralBlueprint;
+                              target.style.display = 'none';
                             }
                           }}
                         />

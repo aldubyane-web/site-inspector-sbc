@@ -5,7 +5,6 @@ import {
   BlueprintComparisonResult,
   ProjectInfo,
 } from '../types';
-import { SAMPLE_CASES_AR, SAMPLE_CASES_EN } from '../data/sampleCases';
 import { getSBCFullClause } from '../data/sbcKnowledge';
 import { sanitizeObjectToArabic } from './arabicSanitizer';
 
@@ -220,26 +219,8 @@ export function translateText(text?: string | null, targetLang: 'ar' | 'en' = 'e
  * Never clobbers real user AI inspection results with sample case templates.
  */
 function findMatchingSampleCaseIndex(result: InspectionResult): number {
-  if (!result) return -1;
-  const imgUrl = (result.imageUrl || '').trim();
-  const title = (result.summary?.title || '').trim();
-
-  for (let i = 0; i < SAMPLE_CASES_AR.length; i++) {
-    const arCase = SAMPLE_CASES_AR[i];
-    const enCase = SAMPLE_CASES_EN[i];
-    if (
-      (imgUrl && (imgUrl === arCase.imageUrl || imgUrl === enCase?.imageUrl)) ||
-      (title &&
-        (title === arCase.precomputedResult.summary.title ||
-          title === enCase?.precomputedResult.summary.title))
-    ) {
-      return i;
-    }
-  }
-
   return -1;
 }
-
 /**
  * Localizes ProjectInfo metadata
  */
@@ -415,8 +396,8 @@ export function localizeInspectionResult(
   // 1. Arabic requested
   if (targetLang === 'ar') {
     const baseAr =
-      caseIdx >= 0 && caseIdx < SAMPLE_CASES_AR.length
-        ? SAMPLE_CASES_AR[caseIdx].precomputedResult
+      false
+        ? null
         : null;
     const merged: InspectionResult = baseAr
       ? {
@@ -464,8 +445,8 @@ export function localizeInspectionResult(
 
   // 2. English requested:
   let baseEnResult: Partial<InspectionResult> = {};
-  if (caseIdx >= 0 && caseIdx < SAMPLE_CASES_EN.length) {
-    baseEnResult = SAMPLE_CASES_EN[caseIdx].precomputedResult;
+  if (false) {
+    baseEnResult = {};
   }
 
   // Localize Findings

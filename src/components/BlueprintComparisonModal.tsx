@@ -17,7 +17,6 @@ import { useI18n } from '../i18n';
 import { optimizeImageForVision, prepareMediaForGeminiVision } from '../utils/imageOptimizer';
 import { getLibraryBlueprintById } from '../services/blueprintLibraryStorage';
 import { sanitizeObjectToArabic } from '../utils/arabicSanitizer';
-import { DEMO_IMAGES } from '../data/demoAssets';
 import { parseAsciiDxfFile, DxfParseResult } from '../utils/dxfParser';
 import { InteractivePlanStudio, isPdfSource } from './InteractivePlanStudio';
 import { formatDualDate, getSafeNow } from '../utils/dateUtils';
@@ -99,10 +98,10 @@ export const BlueprintComparisonModal: React.FC<BlueprintComparisonModalProps> =
   const [blueprintPreview, setBlueprintPreview] = useState<string | null>(
     selectedLibraryBlueprint?.fileDataUrl ||
       effectiveResult?.blueprintImageUrl ||
-      DEMO_IMAGES.structuralBlueprint
+      null
   );
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string | null>(
-    selectedLibraryBlueprint?.id || 'demo-embedded-structural-s04'
+    selectedLibraryBlueprint?.id || null
   );
   const [localComparisonResult, setLocalComparisonResult] = useState<BlueprintComparisonResult | null>(
     effectiveResult
@@ -1550,22 +1549,6 @@ export const BlueprintComparisonModal: React.FC<BlueprintComparisonModalProps> =
                     showLabel={true}
                   />
                 </div>
-                <button
-                  type="button"
-                  id="btn-load-demo-blueprint"
-                  onClick={() => {
-                    setBlueprintPreview(DEMO_IMAGES.structuralBlueprint);
-                    setBlueprintTitle(
-                      language === 'ar'
-                        ? 'المخطط الإنشائي النموذجي (لوحة S-04)'
-                        : 'Demo Structural Blueprint (S-04)'
-                    );
-                    setDxfNotice(null);
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-[11px] font-bold cursor-pointer self-end"
-                >
-                  {language === 'ar' ? 'المخطط النموذجي' : 'Demo Plan'}
-                </button>
               </div>
 
               <div className="aspect-video bg-[#050811] rounded-xl overflow-hidden flex items-center justify-center border border-slate-800 relative group">
@@ -1812,17 +1795,6 @@ export const BlueprintComparisonModal: React.FC<BlueprintComparisonModalProps> =
 
                     {/* Three Direct Actions + Demo Reality Photo */}
                     <div className="flex items-center gap-2 flex-wrap justify-center pt-1">
-                      <button
-                        type="button"
-                        id="btn-load-demo-site-photo"
-                        onClick={() => {
-                          setCurrentSiteImage(DEMO_IMAGES.rebarStirrups);
-                          onSiteImageChange?.(DEMO_IMAGES.rebarStirrups);
-                        }}
-                        className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
-                      >
-                        <span>{language === 'ar' ? 'صورة واقع تجريبية' : 'Load Demo Site Photo'}</span>
-                      </button>
 
                       {/* زر «التقط أو ارفع صورة الموقع» */}
                       <button

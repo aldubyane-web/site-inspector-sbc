@@ -25,7 +25,6 @@ import {
   EngineerReviewStatus,
 } from '../types';
 import {
-  INITIAL_INSPECTIONS,
   loadDailyReports,
   saveDailyReports,
   resetAllDemoData,

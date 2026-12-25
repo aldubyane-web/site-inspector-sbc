@@ -89,10 +89,6 @@ export const translations: Translations = {
     ar: 'توليد خطة المعالجة الهندسية والاشتراطات الفنية اللازمة لاعتماد إذن الصب والاستلام.',
     en: 'Generate engineering rectification plans and technical criteria for pouring approval.'
   },
-  quickCasesLabel: {
-    ar: 'حالات فحص هندسية نموذجية:',
-    en: 'Standard Engineering Test Cases:'
-  },
 
   // Project Info Card
   projectInfoTitle: {

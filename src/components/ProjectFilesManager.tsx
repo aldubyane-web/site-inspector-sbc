@@ -4,7 +4,6 @@ import { ProjectFile } from '../types';
 import { safeTodayDateString } from '../utils/dateUtils';
 import { SiteLogo } from './SiteLogo';
 import { useI18n } from '../i18n';
-import { DEMO_IMAGES } from '../data/demoAssets';
 
 interface ProjectFilesManagerProps {
   isOpen: boolean;
@@ -124,7 +123,7 @@ export const ProjectFilesManager: React.FC<ProjectFilesManagerProps> = ({
         stage: formStage.trim(),
         statusClassification: 'in_progress',
         complianceScore: 100,
-        activeBlueprintUrl: DEMO_IMAGES.structuralBlueprint,
+        activeBlueprintUrl: '',
         activeBlueprintTitle: isAr ? 'لوحة إنشائية تنفيذية معتمدة' : 'Approved Structural Drawing',
         inspectionsCount: 0,
         openFindingsCount: 0,
