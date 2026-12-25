@@ -110,8 +110,8 @@ export const BlueprintComparisonModal: React.FC<BlueprintComparisonModalProps> =
     selectedLibraryBlueprint?.name ||
       effectiveResult?.blueprintTitle ||
       (language === 'ar'
-        ? 'المخطط الإنشائي النموذجي (لوحة S-04 — أعمدة وكمرات)'
-        : 'Embedded Demo Structural Blueprint (Sheet S-04)')
+        ? 'مخطط إنشائي'
+        : 'Structural Blueprint')
   );
   const [activeLayer, setActiveLayer] = useState<BlueprintLayerId>(
     effectiveResult?.activeLayer || 'structural'
