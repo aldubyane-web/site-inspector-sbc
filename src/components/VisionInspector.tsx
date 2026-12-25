@@ -2061,8 +2061,8 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: 'environment',
-          width: { ideal: 1920, min: 1280 },
-          height: { ideal: 1080, min: 720 },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
         },
       });
 
@@ -2075,8 +2075,8 @@ export const VisionInspector: React.FC<VisionInspectorProps> = ({
       console.warn('Camera stream error:', err);
       setCameraError(
         language === 'ar'
-          ? 'تعذر تشغيل الكاميرا مباشرة من داخل الإطار. يمكنك استخدام زر "رفع صورة جديدة" لاختيار صورة من جهازك.'
-          : 'Could not access camera inside frame. You can use "Upload New Photo" instead.'
+          ? 'تعذر تشغيل الكاميرا. تأكد أنك فتحت الموقع في متصفح كروم نفسه وسمحت بالكاميرا، أو استخدم زر "رفع صورة" لاختيار صورة من جهازك.'
+          : 'Could not start the camera. Make sure you opened the site in Chrome itself and allowed camera access, or use "Upload Photo" to pick an image from your device.'
       );
       setIsCameraActive(false);
     }
